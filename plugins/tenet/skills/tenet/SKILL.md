@@ -69,6 +69,17 @@ small verifiable changes. Preserve existing contracts when refactoring. Separate
 problems from preferences or unverified hypotheses. If fixes sharing one premise repeatedly fail,
 state that premise explicitly and verify it before another fix.
 
+## Connect rules to behavior
+
+For each material decision in scope, find its source and an example of when it applies.
+If a term crosses contexts, compare what makes it true on each side before sharing a rule.
+Trace the paths that can change the relevant state. Identify who has the information and
+authority to enforce the rule, including what must remain unchanged on rejection.
+
+Express the example as a starting state, an action, and an observable result. If the outcome
+is unclear, check the requirement before encoding an assumption. Existing behavior alone
+can establish what happens today, but cannot settle a disputed business rule.
+
 ## Develop or modify
 
 1. Inspect repository conventions, domain vocabulary, current behavior, and the requested change.
@@ -76,7 +87,9 @@ state that premise explicitly and verify it before another fix.
 3. For new or changed behavior, select a small test, run it, and confirm the expected failure.
    A build failure, missing dependency, or failing unrelated test is not a valid Red state.
 4. Implement only enough to pass that test. Execute the test and relevant existing tests.
-5. Refactor while tests stay green. Repeat for the next case.
+5. If the test forces callers to know internal details, reconsider the interface or responsibility.
+   Refactor while tests stay green. Repeat from step 3 for each remaining behavior change.
+   If an example already passes, check what it protects and avoid manufacturing a failure.
 6. Describe the resulting behavior and verification, including whether refactoring was done
    or judged unnecessary. Report any test you could not execute. If a test is kept outside
    the repository, state whether it will persist after the session and where it could be added.
@@ -96,10 +109,11 @@ changing behavior, verify again, and describe any limits of the evidence.
 
 1. Determine the requested scope and inspect relevant source, tests, documented requirements,
    and call paths. Do not assume a particular framework or DDD directory layout is required.
-2. Reconstruct important domain rules and boundaries. Mark inferred rules as hypotheses until
-   corroborated by requirements, tests, or demonstrable behavior.
-3. Examine tests for business invariants, observable outcomes, failure paths, boundaries,
-   and their sensitivity to incorrect behavior. Do not infer test-first history from the final tree.
+2. Reconstruct important domain rules and boundaries. Distinguish documented requirements,
+   observed behavior, and inferred intent. Flag conflicts instead of silently choosing a rule.
+3. For each important rule, identify a violating example and the assertion that would catch it.
+   Check failure paths and boundaries. A missing assertion is a test gap, not proof of a runtime defect.
+   Do not infer test-first history from the final tree or extrapolate one observed cycle to other changes.
 4. Check dependency direction, misplaced responsibilities, inappropriate shared state,
    unnecessary abstractions, and meaningful duplication only where relevant.
 5. Verify suspected defects with existing tests, a trace, or a check that writes nothing into
