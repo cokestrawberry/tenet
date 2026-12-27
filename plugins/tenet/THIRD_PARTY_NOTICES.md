@@ -31,8 +31,10 @@ SOFTWARE.
 
 ## 기타 참고 자료
 
-다음 프로젝트의 개념 및 README를 조사했으며 실행 파일이나 구현 코드를 포함하지 않습니다.
+다음 프로젝트에서 아이디어를 참고했으며 실행 파일이나 구현 코드를 포함하지 않습니다.
 
+- [pstack](https://github.com/cursor/plugins/tree/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/pstack) —
+  결함 재현과 원인 추적, 행동 검증, 상태 표현, 동시성, 멱등성 및 재발 방지
 - [crapper](https://github.com/unclebob/crapper): 복잡도와 커버리지 분석
 - [dryer](https://github.com/unclebob/dryer): 구조적 중복 분석
 - [mutator](https://github.com/unclebob/mutator): 변이 테스트
