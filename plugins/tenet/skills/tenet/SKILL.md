@@ -36,8 +36,9 @@ Do not introduce rich domain layers for trivial utilities or CRUD without a conc
 **Tenet 2: Keep a shared language.** Use consistent domain terms in code, tests, and documentation within
 a bounded context. Different contexts may legitimately assign different meanings to a word.
 
-**Tenet 3: Protect invariants.** Make valid states and transitions explicit; enforce rules in the
-responsible domain model or service. Do not assume that types alone can encode every rule.
+**Tenet 3: Protect invariants.** If flags must stay in sync, look for a representation that rules
+out forbidden combinations. Keep independent facts separate. Enforce valid states and transitions
+in the responsible model or service, including rules that types cannot express.
 
 **Tenet 4: Respect model boundaries.** Keep responsibilities coherent and prevent infrastructure concerns
 from governing business rules. A bounded context is not synonymous with a directory or service.
@@ -50,14 +51,18 @@ conditions. For new behavior, start with a test that currently fails for the exp
 **Tenet 6: Follow Red-Green-Refactor.** Observe the failure, make the smallest change that passes,
 and consider whether the design needs simplification while tests stay green.
 
-**Tenet 7: Test behavior and meaningful failures.** Verify observable outcomes, important error paths,
-boundary conditions, and domain transitions. Treat coverage and mutation scores as evidence,
-not proof. Avoid tests coupled solely to mocks or implementation details.
+**Tenet 7: Test behavior and meaningful failures.** Verify observable outcomes, including important
+errors, boundaries, and transitions. Which assertion would fail for a specific wrong result?
+Would the test still pass if only the internal implementation changed? Coverage and mutation
+scores alone cannot establish correctness.
 
 ### Design
 
-**Tenet 8: Make dependencies and state explicit.** Validate external input at boundaries; expose
-meaningful side effects. Address retries, idempotency, and shared mutable state when relevant.
+**Tenet 8: Make dependencies and state explicit.** Validate external input at boundaries and expose
+side effects. Before serializing concurrent writes, ask which invariant requires coordination.
+Separate independent state where practical. For retries, clarify the idempotency rule by identifying
+what counts as the same request and which effects may repeat. Check replay after success and
+after partial failure.
 
 **Tenet 9: Subtract before adding.** Prefer the smallest clear change, remove unnecessary complexity,
 and consolidate decisions that must stay consistent. Do not merge distinct domain concepts
@@ -65,10 +70,13 @@ merely because their implementations look similar.
 
 ### Evolution
 
-**Tenet 10: Change with evidence.** Reproduce defects, fix causes rather than symptoms, and make
-small verifiable changes. Preserve existing contracts when refactoring. Separate established
-problems from preferences or unverified hypotheses. If fixes sharing one premise repeatedly fail,
-state that premise explicitly and verify it before another fix.
+**Tenet 10: Change with evidence.** Make small verifiable changes. Distinguish confirmed problems
+from preferences and hypotheses. Does the domain allow the state that triggered the defect?
+If so, find where the system first mishandled it. If forbidden, find where it was first created
+or accepted. Confirm ambiguous rules before choosing a fix.
+If fixes sharing a premise repeatedly fail, state and verify it before trying again. When a
+mistake recurs, look for a simple way to prevent or detect it with a type, boundary check,
+regression test, or existing lint rule.
 
 ## Connect rules to behavior
 
@@ -82,19 +90,24 @@ Existing behavior alone cannot settle a disputed business rule.
 ## Develop or modify
 
 1. Check project conventions and current behavior. Identify what must change and what must stay stable.
-2. For new or changed behavior, group closely related examples. Reuse tests and add only missing
-   checks for relevant outcomes, failures, or boundaries. If an example already passes, verify
-   what it covers and move on without manufacturing a failure.
+2. Group related examples. Reuse tests and add only missing checks. Do not weaken assertions
+   unless a confirmed contract change requires it. For a bug, reproduce the reported failure
+   on the original path when feasible.
 3. Run the focused test and confirm the expected failure before implementation.
+   If a feature example already passes, verify it covers the requirement and move on.
+   If a regression test for a reported bug already passes, recheck the trigger and assertions
+   before changing code. Do not claim a fix for an unreproduced bug.
    A build failure, missing dependency, or failing unrelated test is not a valid Red state.
-4. Implement only enough to pass. Run the focused test and any directly affected tests.
+4. Implement only enough to pass. For defects, fix the underlying cause.
+   Run the focused test and any directly affected tests.
    Refactor only for a concrete issue, such as tests needing access to internal state.
-   Recheck affected behavior after refactoring. Repeat from step 2 for each remaining behavior change.
+   Recheck affected behavior after refactoring. For bugs, rerun the original failing path when
+   feasible. Repeat from step 2 for each remaining behavior change.
 5. Run broader relevant regression tests when the related changes are complete.
    Run them earlier if a change has wider impact or project rules require it.
 6. Briefly report the outcome, verification, and whether you refactored or judged it unnecessary.
-   Identify tests you could not run. For tests outside the repository, note whether they will
-   persist and where they could be added.
+   Identify tests you could not run and what remains unverified if you used an indirect check.
+   For tests outside the repository, note whether they will persist and where they could be added.
 
 Use characterization tests to capture unprotected legacy behavior when useful and feasible.
 If an honest executable test is impractical, explain the obstacle and use the strongest
