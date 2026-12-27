@@ -7,9 +7,10 @@ disable-model-invocation: true
 
 # Tenet
 
-Use the same engineering principles for building software and assessing existing software.
-The principles concern observable behavior, domain correctness, and maintainable design.
-They are context-sensitive defaults, not mandatory frameworks or numerical quality gates.
+Apply the same principles in development and review. Scale analysis and verification to scope
+and risk. For a simple rename, check references and preserved behavior. Skip principle checklists,
+separate design documents, and step-by-step narration unless the user or project requires them.
+
 A domain is the problem area the software serves; an invariant is a rule that must always hold.
 A bounded context is a boundary within which domain terms have consistent meanings.
 
@@ -46,8 +47,8 @@ from governing business rules. A bounded context is not synonymous with a direct
 **Tenet 5: Define behavior before coding.** Identify the next small expected outcome and its failure
 conditions. For new behavior, start with a test that currently fails for the expected reason.
 
-**Tenet 6: Follow Red-Green-Refactor.** Observe the failure, write the least implementation required
-to pass, and simplify without breaking the test. Do not fake tests that cannot honestly run.
+**Tenet 6: Follow Red-Green-Refactor.** Observe the failure, make the smallest change that passes,
+and consider whether the design needs simplification while tests stay green.
 
 **Tenet 7: Test behavior and meaningful failures.** Verify observable outcomes, important error paths,
 boundary conditions, and domain transitions. Treat coverage and mutation scores as evidence,
@@ -71,46 +72,45 @@ state that premise explicitly and verify it before another fix.
 
 ## Connect rules to behavior
 
-For each material decision in scope, find its source and an example of when it applies.
+For each material business decision, find the rule's source and an example with a starting
+state, action, and observable result. Confirm unclear outcomes before encoding assumptions.
 If a term crosses contexts, compare what makes it true on each side before sharing a rule.
-Trace the paths that can change the relevant state. Identify who has the information and
-authority to enforce the rule, including what must remain unchanged on rejection.
-
-Express the example as a starting state, an action, and an observable result. If the outcome
-is unclear, check the requirement before encoding an assumption. Existing behavior alone
-can establish what happens today, but cannot settle a disputed business rule.
+Trace state changes to the model or service with the information and authority to enforce
+the rule. Identify what rejection must preserve.
+Existing behavior alone cannot settle a disputed business rule.
 
 ## Develop or modify
 
-1. Inspect repository conventions, domain vocabulary, current behavior, and the requested change.
-2. Write down the observable success criteria and relevant failure and boundary cases.
-3. For new or changed behavior, select a small test, run it, and confirm the expected failure.
+1. Check project conventions and current behavior. Identify what must change and what must stay stable.
+2. For new or changed behavior, group closely related examples. Reuse tests and add only missing
+   checks for relevant outcomes, failures, or boundaries. If an example already passes, verify
+   what it covers and move on without manufacturing a failure.
+3. Run the focused test and confirm the expected failure before implementation.
    A build failure, missing dependency, or failing unrelated test is not a valid Red state.
-4. Implement only enough to pass that test. Execute the test and relevant existing tests.
-5. If the test forces callers to know internal details, reconsider the interface or responsibility.
-   Refactor while tests stay green. Repeat from step 3 for each remaining behavior change.
-   If an example already passes, check what it protects and avoid manufacturing a failure.
-6. Describe the resulting behavior and verification, including whether refactoring was done
-   or judged unnecessary. Report any test you could not execute. If a test is kept outside
-   the repository, state whether it will persist after the session and where it could be added.
+4. Implement only enough to pass. Run the focused test and any directly affected tests.
+   Refactor only for a concrete issue, such as tests needing access to internal state.
+   Recheck affected behavior after refactoring. Repeat from step 2 for each remaining behavior change.
+5. Run broader relevant regression tests when the related changes are complete.
+   Run them earlier if a change has wider impact or project rules require it.
+6. Briefly report the outcome, verification, and whether you refactored or judged it unnecessary.
+   Identify tests you could not run. For tests outside the repository, note whether they will
+   persist and where they could be added.
 
-For legacy code, first determine what behavior must remain stable. Add characterization tests
-when useful and feasible; do not claim that this proves the behavior is correct.
+Use characterization tests to capture unprotected legacy behavior when useful and feasible.
 If an honest executable test is impractical, explain the obstacle and use the strongest
 available verification instead of fabricating a passing check.
 
 ## Refactor
 
-Identify observable contracts before editing. Protect those contracts with existing tests
-or focused characterization tests when feasible. Change the structure without intentionally
-changing behavior, verify again, and describe any limits of the evidence.
+Identify the concrete design issue and the contracts to preserve. Verify those contracts
+before and after the change with existing tests or focused characterization tests when feasible.
+Describe any limits of the evidence.
 
 ## Review
 
-1. Determine the requested scope and inspect relevant source, tests, documented requirements,
-   and call paths. Do not assume a particular framework or DDD directory layout is required.
-2. Reconstruct important domain rules and boundaries. Distinguish documented requirements,
-   observed behavior, and inferred intent. Flag conflicts instead of silently choosing a rule.
+1. Inspect the source, tests, requirements, and call paths relevant to the requested scope.
+2. Reconstruct relevant domain rules and boundaries without prescribing a framework or layout.
+   Distinguish documented requirements, observed behavior, and inferred intent. Flag conflicts.
 3. For each important rule, identify a violating example and the assertion that would catch it.
    Check failure paths and boundaries. A missing assertion is a test gap, not proof of a runtime defect.
    Do not infer test-first history from the final tree or extrapolate one observed cycle to other changes.
