@@ -7,8 +7,10 @@ It helps coding agents make decisions based on domain rules and observable behav
 building features, modifying existing code, refactoring, or reviewing a repository.
 Tenet is distributed as a plugin for Claude Code and Codex.
 
-A domain is the problem area that software serves, while tests verify expected behavior.
-Tenet uses both perspectives to evaluate design and implementation choices.
+A domain is the problem area the software serves. Use DDD to identify a business rule,
+where it applies, and who enforces it. Use TDD to express that rule as an observable
+example before implementing the change. In review, trace the same example through
+the code and ask which assertion would catch a violation.
 
 ## Core principles
 
@@ -80,6 +82,7 @@ changes to source files.
 - [Original source audit](docs/ub-mode-audit.md)
 - [DDD/TDD gap analysis](docs/gap-analysis.md)
 - [Engineering principles](docs/principles.md)
+- [DDD and TDD evaluation tasks](docs/evaluation-todo.md)
 - [Evaluation and verification](docs/evaluation.md)
 
 The native Claude Code evaluation cases remain in `plugins/tenet/evals/`.
